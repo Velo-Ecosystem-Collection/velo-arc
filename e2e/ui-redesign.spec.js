@@ -26,6 +26,26 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "IDE panels" })).toBeVisible();
 });
 
+test("the mobile guard centers its wordmark and hides the workspace below desktop width", async ({ page }) => {
+  const guard = page.getByRole("main", { name: "Open on desktop" });
+  const workspace = page.getByRole("navigation", { name: "IDE panels" });
+
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 220 });
+    await expect(guard).toBeVisible();
+    await expect(workspace).toBeHidden();
+    const logo = guard.getByRole("img", { name: "Velo Arc" });
+    await expect(logo).toBeVisible();
+    const bounds = await logo.boundingBox();
+    expect(Math.abs(bounds.x + bounds.width / 2 - width / 2)).toBeLessThan(1);
+    await expect(guard.getByText(/Use a desktop or laptop/)).toBeInViewport();
+  }
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(guard).toBeHidden();
+  await expect(workspace).toBeVisible();
+});
+
 test("sidebar navigation, keyboard collapse, settings, and theme persist", async ({ page }) => {
   const panelNav = page.getByRole("navigation", { name: "IDE panels" });
   const explorer = panelNav.getByRole("button", { name: "Explorer", exact: true });

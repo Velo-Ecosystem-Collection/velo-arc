@@ -1,90 +1,60 @@
 .mobile-guard-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: #0a0a0c;
+  inset: 0;
   z-index: 9999;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
+  align-items: safe center;
+  justify-items: center;
+  overflow: auto;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: #0a0a0c;
+  color: #f4f4f5;
   text-align: center;
-  color: #fff;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow: hidden;
 }
 
-/* Glassmorphism card */
 .mobile-guard-container {
-  max-width: 480px;
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-  padding: 3rem 2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  width: min(100%, 26rem);
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  border: 1px solid #27272a;
+  border-radius: 1.25rem;
+  background: #151517;
+  isolation: isolate;
 }
 
 .mobile-guard-icon {
-  width: min(240px, 100%);
-  margin-bottom: 2rem;
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.05));
+  display: block;
+  width: min(13rem, 100%);
+  margin: 0 auto 1.25rem;
 }
 
 .mobile-guard-title {
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: clamp(1.375rem, 5vw, 2rem);
   font-weight: 700;
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 1.5rem;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .mobile-guard-text {
-  font-size: 1rem;
-  line-height: 1.6;
+  max-width: 30ch;
+  margin: 0.75rem auto 0;
   color: #a1a1aa;
-  margin-bottom: 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.mobile-guard-workspace {
+  display: contents;
 }
 
-/* Show only on small screens */
-@media screen and (max-width: 1023px) {
+@media (width < 1024px) {
   .mobile-guard-overlay {
-    display: flex;
+    display: grid;
   }
-  
-  /* Hide the rest of the app for accessibility and layout stability */
-  body {
-    overflow: hidden;
-  }
-}
 
-/* Subtle background glow */
-.mobile-guard-overlay::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
-  transform: translate(-50%, -50%);
-  z-index: -1;
+  .mobile-guard-workspace {
+    display: none;
+  }
 }
