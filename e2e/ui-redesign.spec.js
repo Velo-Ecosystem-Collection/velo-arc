@@ -70,6 +70,53 @@ test("Sonner reports a GitHub clone error", async ({ page }) => {
   await expect(notifications.getByText("Invalid GitHub URL. Please use format: https://github.com/owner/repo", { exact: true })).toBeVisible();
 });
 
+for (const savedPanel of ["fullstack", "preview"]) {
+  test(`Explorer opens when the saved sidebar panel is ${savedPanel}`, async ({ page }) => {
+    await page.evaluate((panel) => {
+      const state = JSON.parse(localStorage.getItem("velo-arc-state"));
+      state.sidebar.activePanel = panel;
+      localStorage.setItem("velo-arc-state", JSON.stringify(state));
+    }, savedPanel);
+    await page.reload();
+
+    const explorer = page.getByRole("navigation", { name: "IDE panels" })
+      .getByRole("button", { name: "Explorer", exact: true });
+    await expect(explorer).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Cargo.toml", { exact: true })).toBeVisible();
+  });
+}
+
+test("Fullstack and Preview are unavailable from Arc's navigation", async ({ page }) => {
+  const vercelSessionRequests = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/vercel/oauth/me")) {
+      vercelSessionRequests.push(request);
+    }
+  });
+  await page.reload();
+
+  const panelNav = page.getByRole("navigation", { name: "IDE panels" });
+  const deploy = panelNav.getByRole("button", { name: "Deploy", exact: true });
+  await deploy.click();
+  await expect(panelNav.getByRole("button", { name: "Fullstack", exact: true })).toHaveCount(0);
+  await expect(panelNav.getByRole("button", { name: "Preview Frontend", exact: true })).toHaveCount(0);
+
+  await page.evaluate(() => {
+    for (const panel of ["fullstack", "preview"]) {
+      window.dispatchEvent(new CustomEvent("soroban:setSidebarPanel", { detail: { panel } }));
+    }
+    window.dispatchEvent(new CustomEvent("soroban:runInIde"));
+  });
+  await expect(deploy).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Build Contract", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Control+Shift+P");
+  const palette = page.getByRole("dialog", { name: "Command Palette" });
+  await expect(palette.getByRole("button", { name: /Show Explorer/ })).toBeVisible();
+  await expect(palette.getByRole("button", { name: /Open (Fullstack|Preview)/ })).toHaveCount(0);
+  expect(vercelSessionRequests).toHaveLength(0);
+});
+
 test("the Deploy wallet selector connects Noir on Testnet", async ({ page }) => {
   const address = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
   await page.evaluate((address) => {

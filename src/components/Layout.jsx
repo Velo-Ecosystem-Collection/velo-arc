@@ -31,6 +31,7 @@ import { cloneNodeWithNewIds, addNodeToTree, moveNodeInTree } from "../features/
 import SettingsPanel from "../features/settings/SettingsPanel";
 import AIPanel from "../features/ai/AIPanel";
 import CommandPalette from "../features/palette/CommandPalette";
+import { ENABLE_FRONTEND_PANELS } from "../app/frontendPanels";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -626,24 +627,26 @@ const Layout = () => {
           dispatch("soroban:setSidebarPanel", { panel: "tutorial" });
         },
       },
-      {
-        id: "view.showPreview",
-        title: "Open Preview Panel",
-        category: "View",
-        run: () => {
-          if (isSettingsOpen) setIsSettingsOpen(false);
-          dispatch("soroban:setSidebarPanel", { panel: "preview" });
+      ...(ENABLE_FRONTEND_PANELS ? [
+        {
+          id: "view.showPreview",
+          title: "Open Preview Panel",
+          category: "View",
+          run: () => {
+            if (isSettingsOpen) setIsSettingsOpen(false);
+            dispatch("soroban:setSidebarPanel", { panel: "preview" });
+          },
         },
-      },
-      {
-        id: "view.showFullstack",
-        title: "Open Fullstack (Vercel) Panel",
-        category: "View",
-        run: () => {
-          if (isSettingsOpen) setIsSettingsOpen(false);
-          dispatch("soroban:setSidebarPanel", { panel: "fullstack" });
+        {
+          id: "view.showFullstack",
+          title: "Open Fullstack (Vercel) Panel",
+          category: "View",
+          run: () => {
+            if (isSettingsOpen) setIsSettingsOpen(false);
+            dispatch("soroban:setSidebarPanel", { panel: "fullstack" });
+          },
         },
-      },
+      ] : []),
       {
         id: "view.toggleSettings",
         title: isSettingsOpen ? "Close Settings" : "Open Settings",
