@@ -167,10 +167,15 @@
 .deploy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .deploy-btn-primary {
-  background: var(--accent, #ffffff) !important;
-  color: var(--accent-contrast, #000000) !important;
+  background: var(--arc-accent) !important;
+  color: var(--accent-contrast) !important;
 }
-.deploy-btn-primary:hover:not(:disabled) { opacity: 0.88; }
+.deploy-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+}
+.deploy-btn-primary:disabled {
+  opacity: 0.8;
+}
 
 .deploy-btn-secondary {
   background: rgba(255,255,255,0.07) !important;

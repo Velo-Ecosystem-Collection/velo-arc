@@ -59,6 +59,33 @@ test("sidebar navigation, keyboard collapse, settings, and theme persist", async
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
+test("contract action buttons share a filled design in both Arc themes", async ({ page }) => {
+  await page.getByRole("navigation", { name: "IDE panels" })
+    .getByRole("button", { name: "Deploy", exact: true }).click();
+  await page.getByRole("button", { name: "Compile", exact: true }).click();
+  await page.getByRole("button", { name: "Deploy Contract", exact: true }).click();
+  const build = page.getByRole("button", { name: "Build Contract", exact: true });
+  const deploy = page.locator(".deploy-panel").getByRole("button", { name: "Deploy", exact: true });
+
+  await expect(build).toBeEnabled();
+  await expect(deploy).toBeDisabled();
+  await expect(deploy).toHaveCSS("opacity", "0.8");
+  for (const button of [build, deploy]) {
+    await expect(button).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+  }
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Appearance" }).click();
+  await page.getByRole("button", { name: "Modern Light" }).click();
+  await page.getByRole("button", { name: "Close settings" }).click();
+
+  for (const button of [build, deploy]) {
+    await expect(button).toHaveCSS("background-color", "rgb(39, 39, 42)");
+    await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+  }
+});
+
 test("Sonner reports a GitHub clone error", async ({ page }) => {
   await page.getByRole("button", { name: "Create Project" }).click();
   await page.getByText("Clone from GitHub", { exact: true }).click();
