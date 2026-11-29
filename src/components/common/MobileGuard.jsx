@@ -6,10 +6,10 @@ const MobileGuard = ({ children }) => {
     <>
       <div className="mobile-guard-overlay">
         <div className="mobile-guard-container">
-          <img 
-            src="/assets/images/velo-arc-logo-dark.png"
-            alt="Velo Arc logo"
-            className="mobile-guard-icon"
+          <img
+            src="/assets/images/velo-arc-logo.png"
+            alt="Velo Arc"
+            className="arc-wordmark mobile-guard-icon"
           />
           <h1 className="mobile-guard-title">Please Switch to Desktop</h1>
           <p className="mobile-guard-text">

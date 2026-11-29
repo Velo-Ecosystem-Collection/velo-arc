@@ -13,7 +13,7 @@ const Editor = ({ fileId, filePath, content = "", theme, onChange, onCursorChang
   if (!fileId) {
     return (
       <div className="welcome-screen">
-        <img src="/assets/images/velo-arc-logo.png" alt="Velo Arc" className="welcome-logo" />
+        <img src="/assets/images/velo-arc-logo.png" alt="Velo Arc" className="arc-wordmark welcome-logo" />
         <p className="welcome-message">Open a file to start editing</p>
       </div>
     );

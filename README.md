@@ -148,7 +148,7 @@ Copy `.env.example` to `.env` and fill in:
 
 | Variable                | Scope         | Description                                                                 |
 | ----------------------- | ------------- | --------------------------------------------------------------------------- |
-| `VITE_GITHUB_CLIENT_ID` | Client (Vite) | GitHub OAuth App client ID. Used by the GitHub panel for sign-in and clone. |
+| `VITE_GITHUB_CLIENT_ID` | Client (Vite) | Public client ID of a GitHub OAuth App with Device Flow enabled. Required for GitHub account sign-in. |
 | `VITE_API_BASE`         | Client (Vite) | Backend URL. Leave empty locally (defaults to `/api`, proxied by Vite). Set it to your deployed Velo Arc API URL when hosted separately. |
 | `BACKEND_URL`           | Server-side   | Upstream backend URL for serverless proxies (optional).                     |
 

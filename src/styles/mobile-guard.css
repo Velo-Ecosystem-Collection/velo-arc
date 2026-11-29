@@ -31,10 +31,8 @@
 }
 
 .mobile-guard-icon {
-  width: 180px;
-  height: 180px;
+  width: min(240px, 100%);
   margin-bottom: 2rem;
-  object-fit: contain;
   filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.05));
 }
 

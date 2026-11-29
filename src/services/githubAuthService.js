@@ -9,8 +9,7 @@
 import { API_BASE, arcFetch, scopedStorageKey } from "./arcSession.js";
 
 // ─── Configuration ───────────────────────────────────────────────
-// Replace with your GitHub OAuth App Client ID
-const GITHUB_CLIENT_ID = "Ov23li7uPMtNXMbRAUEK";
+const GITHUB_CLIENT_ID = import.meta.env?.VITE_GITHUB_CLIENT_ID?.trim();
 const GITHUB_SCOPES = "repo";
 
 // ─── Token Persistence ──────────────────────────────────────────
@@ -43,6 +42,10 @@ export const clearAuth = () => {
  * Returns { device_code, user_code, verification_uri, expires_in, interval }
  */
 export const initiateDeviceFlow = async () => {
+  if (!GITHUB_CLIENT_ID) {
+    throw new Error("GitHub sign-in is unavailable. Set VITE_GITHUB_CLIENT_ID in Velo Arc's environment.");
+  }
+
   const res = await arcFetch(`${API_BASE}/github/device-code`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
