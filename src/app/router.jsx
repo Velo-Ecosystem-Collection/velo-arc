@@ -5,14 +5,17 @@ import { ContractProvider } from '../context/ContractContext';
 import { DeployProvider } from '../context/DeployContext';
 import { FullstackProvider } from '../context/FullstackContext';
 import ArcEventGate from '../components/ArcEventGate';
+import { ENABLE_FRONTEND_PANELS } from './frontendPanels';
+
+const FrontendPanelsProvider = ENABLE_FRONTEND_PANELS ? FullstackProvider : React.Fragment;
 
 const WrappedLayout = () => (
   <ArcEventGate>
     <ContractProvider>
       <DeployProvider>
-        <FullstackProvider>
+        <FrontendPanelsProvider>
           <Layout />
-        </FullstackProvider>
+        </FrontendPanelsProvider>
       </DeployProvider>
     </ContractProvider>
   </ArcEventGate>

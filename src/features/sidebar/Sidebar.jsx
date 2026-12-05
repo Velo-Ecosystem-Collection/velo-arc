@@ -5,6 +5,7 @@ import ExplorerNode from "./ExplorerNode";
 import InlineInput from "./InlineInput";
 import ContextMenu from "./ContextMenu";
 import GitHubPanel from "../github/GitHubPanel";
+import { ENABLE_FRONTEND_PANELS } from "../../app/frontendPanels";
 
 const MIN_WIDTH = 260;
 const MAX_WIDTH = 1200;
@@ -14,10 +15,14 @@ const PANEL_WIDTHS = {
   github: 450,
   tutorial: 620,
   deploy: 500,
-  fullstack: 560,
-  preview: 560,
+  ...(ENABLE_FRONTEND_PANELS && { fullstack: 560, preview: 560 }),
   validation: 500,
 };
+
+function isAvailablePanel(panel) {
+  return typeof panel === "string" && Object.hasOwn(PANEL_WIDTHS, panel);
+}
+
 import { Settings, BookOpen, Rocket, CheckCircle2, Triangle, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarMenuButton, SidebarProvider } from "@/components/ui/sidebar";
@@ -57,7 +62,10 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
   }, [width, isCollapsed]);
   const [isDragging, setIsDragging] = useState(false);
   const [inlineInput, setInlineInput] = useState(null);
-  const [activePanel, setActivePanel] = useState(() => persistedSidebarState?.activePanel || "explorer"); // "explorer" | "github" | "tutorial"
+  const [activePanel, setActivePanel] = useState(() => {
+    const savedPanel = persistedSidebarState?.activePanel;
+    return isAvailablePanel(savedPanel) ? savedPanel : "explorer";
+  });
   const [contextMenu, setContextMenu] = useState(null);
   const [renameNode, setRenameNode] = useState(null);
   const [dragState, setDragState] = useState({ draggingId: null, dragOverId: null });
@@ -252,7 +260,7 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
     const handleToggle = () => toggleCollapse();
     const handleSetPanel = (e) => {
       const panel = e.detail?.panel;
-      if (!panel || !PANEL_WIDTHS[panel]) return;
+      if (!isAvailablePanel(panel)) return;
       if (isCollapsed || activePanel !== panel) {
         setIsCollapsed(false);
         setWidth(PANEL_WIDTHS[panel]);
@@ -290,19 +298,19 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
 
     window.addEventListener("soroban:toggleSidebar", handleToggle);
     window.addEventListener("soroban:setSidebarPanel", handleSetPanel);
-    window.addEventListener("soroban:runInIde", handleRunInIde);
+    if (ENABLE_FRONTEND_PANELS) window.addEventListener("soroban:runInIde", handleRunInIde);
     window.addEventListener("soroban:startNewFile", handleStartNewFileEvt);
     window.addEventListener("soroban:startNewFolder", handleStartNewFolderEvt);
     window.addEventListener("soroban:uploadFiles", handleUploadEvt);
     return () => {
       window.removeEventListener("soroban:toggleSidebar", handleToggle);
       window.removeEventListener("soroban:setSidebarPanel", handleSetPanel);
-      window.removeEventListener("soroban:runInIde", handleRunInIde);
+      if (ENABLE_FRONTEND_PANELS) window.removeEventListener("soroban:runInIde", handleRunInIde);
       window.removeEventListener("soroban:startNewFile", handleStartNewFileEvt);
       window.removeEventListener("soroban:startNewFolder", handleStartNewFolderEvt);
       window.removeEventListener("soroban:uploadFiles", handleUploadEvt);
     };
-  }, [toggleCollapse, isCollapsed, handleStartNewFile, handleStartNewFolder]);
+  }, [toggleCollapse, isCollapsed, activePanel, handleStartNewFile, handleStartNewFolder]);
 
   /* ─── Context menu handlers ─── */
 
@@ -733,47 +741,51 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
             <Rocket size={24} />
           </SidebarMenuButton>
 
-          <SidebarMenuButton
-            type="button"
-            size="lg"
-            tooltip="Fullstack"
-            isActive={activePanel === "fullstack" && !isCollapsed}
-            className={`activity-btn ${activePanel === "fullstack" && !isCollapsed ? "active" : ""}`}
-            aria-label="Fullstack"
-            aria-pressed={activePanel === "fullstack" && !isCollapsed}
-            onClick={() => {
-              if (isCollapsed || activePanel !== "fullstack") {
-                setIsCollapsed(false);
-                setWidth(PANEL_WIDTHS.fullstack);
-                setActivePanel("fullstack");
-              } else {
-                toggleCollapse();
-              }
-            }}
-            title="Fullstack (Vercel)">
-            <Triangle size={24} fill="currentColor" />
-          </SidebarMenuButton>
+          {ENABLE_FRONTEND_PANELS && (
+            <>
+              <SidebarMenuButton
+                type="button"
+                size="lg"
+                tooltip="Fullstack"
+                isActive={activePanel === "fullstack" && !isCollapsed}
+                className={`activity-btn ${activePanel === "fullstack" && !isCollapsed ? "active" : ""}`}
+                aria-label="Fullstack"
+                aria-pressed={activePanel === "fullstack" && !isCollapsed}
+                onClick={() => {
+                  if (isCollapsed || activePanel !== "fullstack") {
+                    setIsCollapsed(false);
+                    setWidth(PANEL_WIDTHS.fullstack);
+                    setActivePanel("fullstack");
+                  } else {
+                    toggleCollapse();
+                  }
+                }}
+                title="Fullstack (Vercel)">
+                <Triangle size={24} fill="currentColor" />
+              </SidebarMenuButton>
 
-          <SidebarMenuButton
-            type="button"
-            size="lg"
-            tooltip="Preview Frontend"
-            isActive={activePanel === "preview" && !isCollapsed}
-            className={`activity-btn ${activePanel === "preview" && !isCollapsed ? "active" : ""}`}
-            aria-label="Preview Frontend"
-            aria-pressed={activePanel === "preview" && !isCollapsed}
-            onClick={() => {
-              if (isCollapsed || activePanel !== "preview") {
-                setIsCollapsed(false);
-                setWidth(PANEL_WIDTHS.preview);
-                setActivePanel("preview");
-              } else {
-                toggleCollapse();
-              }
-            }}
-            title="Preview Frontend">
-            <Monitor size={24} />
-          </SidebarMenuButton>
+              <SidebarMenuButton
+                type="button"
+                size="lg"
+                tooltip="Preview Frontend"
+                isActive={activePanel === "preview" && !isCollapsed}
+                className={`activity-btn ${activePanel === "preview" && !isCollapsed ? "active" : ""}`}
+                aria-label="Preview Frontend"
+                aria-pressed={activePanel === "preview" && !isCollapsed}
+                onClick={() => {
+                  if (isCollapsed || activePanel !== "preview") {
+                    setIsCollapsed(false);
+                    setWidth(PANEL_WIDTHS.preview);
+                    setActivePanel("preview");
+                  } else {
+                    toggleCollapse();
+                  }
+                }}
+                title="Preview Frontend">
+                <Monitor size={24} />
+              </SidebarMenuButton>
+            </>
+          )}
 
           <SidebarMenuButton
             type="button"
@@ -823,7 +835,7 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
                 <DeployPanel treeData={treeData || tree} fileContents={fileContents || {}} setFileContents={setFileContents} />
               </div>
             </>
-          ) : activePanel === "fullstack" ? (
+          ) : ENABLE_FRONTEND_PANELS && activePanel === "fullstack" ? (
             <>
               <div className="sidebar-header">
                 <div className="sidebar-title">Fullstack</div>
@@ -837,7 +849,7 @@ const Sidebar = memo(({ tree, expandedFolders, onToggleFolder, onFileSelect, onN
                 />
               </div>
             </>
-          ) : activePanel === "preview" ? (
+          ) : ENABLE_FRONTEND_PANELS && activePanel === "preview" ? (
             <>
               <div className="sidebar-header">
                 <div className="sidebar-title">Preview</div>
